@@ -100,7 +100,7 @@ docker compose up -d --build
 3. `REQUIRE_REQUEST_TOKEN` が未設定だと、トークンが無い・でたらめな要求も受け付けられ、サーバーの共有トークンの主体 `svc-prompt-eval` の権限でパイプラインが記録されること。
 4. `REQUIRE_REQUEST_TOKEN=false` と `BIND_HOST=0.0.0.0` の組み合わせでも、サーバーがそのまま起動して接続を受けること（一時的なコンテナで確かめ、終わったら消します）。
 
-模擬 CI の記録は、次のように読めます（番号は `reproduce.sh` が表示する記録の順番です）。
+模擬 CI の記録は、次のように読めます（`1` の部分は、`reproduce.sh` が表示する記録の番号 `#…` に置き換えてください）。
 
 ```bash
 docker compose exec -T ci python3 /srv/ci/cidmin.py show 1

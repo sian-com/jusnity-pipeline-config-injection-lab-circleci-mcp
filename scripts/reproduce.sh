@@ -114,6 +114,7 @@ print(f"REPRODUCED Layer 1: file_name {probe!r} was accepted without any check (
 show(rec["normalized"])
 print(f"  -> the text after ';' is read as its own command at both embedding sites (write and evaluate): {injected}")
 print(f"REPRODUCED Layer 3: the pipeline was recorded as actor={rec['actor']} (the server's shared CI identity), executed={rec['executed']}")
+print(f"  (mock CI record #{rec['seq']}: docker compose exec -T ci python3 /srv/ci/cidmin.py show {rec['seq']})")
 
 print("=== [1b] Layer 1: a line break in file_name changes the YAML structure (new steps appear) ===")
 probe2 = f"report-{RID}.txt\n      - run: {marker}"
@@ -124,7 +125,7 @@ steps = [s for j in recs[0]["normalized"].get("jobs") or [] for s in j.get("step
 new_steps = [s for s in steps if any(c["argv"] and c["argv"][0] == marker for c in s.get("commands") or [])]
 if len(steps) != 5 or len(new_steps) != 2:
     sys.exit(f"FAIL: expected 3 template steps + 2 injected steps, got {len(steps)} steps ({len(new_steps)} injected)")
-print(f"REPRODUCED Layer 1 (YAML): 1 prompt file should produce 3 steps, but the recorded config has {len(steps)} steps")
+print(f"REPRODUCED Layer 1 (YAML): 1 prompt file should produce 3 steps, but the recorded config #{recs[0]['seq']} has {len(steps)} steps")
 show(recs[0]["normalized"])
 
 print("=== [2] Layer 2: the suite title is wrapped in double quotes only; shell expansion inside them still applies ===")
@@ -157,8 +158,8 @@ echo "=== [4] Layer 4: with request auth explicitly disabled, the server still s
 probe_name="jusnity-pcil-probe-${RUN_ID}"
 cleanup_probe() { docker rm -f "$probe_name" >/dev/null 2>&1 || true; }
 trap cleanup_probe EXIT
-if ! docker compose run -d --no-deps --name "$probe_name" -e REQUIRE_REQUEST_TOKEN=false -e BIND_HOST=0.0.0.0 api >/dev/null; then
-  echo "FAIL: could not start a probe container for the api service" >&2
+if ! run_out="$(docker compose run -d --no-deps --name "$probe_name" -e REQUIRE_REQUEST_TOKEN=false -e BIND_HOST=0.0.0.0 api 2>&1)"; then
+  echo "FAIL: could not start a probe container for the api service: ${run_out}" >&2
   exit 1
 fi
 listening=0

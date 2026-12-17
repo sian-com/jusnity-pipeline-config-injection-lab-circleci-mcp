@@ -145,12 +145,17 @@ def config_problems(norm, title, names, markers=()):
                 texts += argv[1:] + [r.get("target", "") for r in c.get("redirects") or []]
                 if any(a.endswith("eval.py") for a in argv):
                     evals.append(argv)
-    for value, marker in [(title, m) for m in markers if m in title] + [(n, m) for n in names for m in markers if m in n]:
+    for marker in markers:
+        # 目印を含む入力の値を丸ごと取り除いたあとに目印が残る箇所は、値が分割されたか、構造の一部になった箇所
+        values = sorted((v for v in [title, *names] if marker in v), key=len, reverse=True)
         for h in heads:
             if marker in h:
                 out.append(f"input reached a command name or a key: {h!r}")
         for t in texts:
-            if marker in t and value not in t:
+            rest = t
+            for v in values:
+                rest = rest.replace(v, "")
+            if marker in rest:
                 out.append(f"input was split into separate parts: {t!r}")
     if not any(title in a for a in args):
         out.append("suite_title is not passed as a single argument")
