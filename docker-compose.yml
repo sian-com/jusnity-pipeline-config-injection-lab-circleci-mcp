@@ -1,0 +1,31 @@
+name: jusnity-pipeline-config-injection-lab
+
+services:
+  ci:
+    build: ./ci
+    environment:
+      CI_SERVICE_TOKEN: labsvc-demo-shared-token-change-me
+      CI_DB_PATH: /data/ci.sqlite3
+    volumes:
+      - ci_data:/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/ready', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./app
+    environment:
+      CI_API_URL: http://ci:8080
+      CI_SERVER_TOKEN: labsvc-demo-shared-token-change-me
+      CI_PROJECT: lab-org/prompt-suite
+      BIND_HOST: 0.0.0.0
+    depends_on:
+      ci:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${LAB_PORT:-48720}:8000"
+
+volumes:
+  ci_data:
