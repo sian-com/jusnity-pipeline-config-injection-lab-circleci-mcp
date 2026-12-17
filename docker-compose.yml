@@ -1,4 +1,4 @@
-name: jusnity-pipeline-config-injection-lab
+name: jusnity-pipeline-config-injection-lab-main
 
 services:
   ci:
